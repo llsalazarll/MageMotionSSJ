@@ -215,6 +215,14 @@ Recommended:
 
 * Python 3.10
 
+Verify your Python version before creating the environment:
+
+```bash id="jlwmn8"
+python --version
+```
+
+If your system uses `python3`, run `python3 --version` instead.
+
 ```bash id="jlwmn7"
 python -m venv .venv
 ```
@@ -227,6 +235,18 @@ Activate:
 .venv\Scripts\activate
 ```
 
+### Linux
+
+```bash id="jlwmpl"
+source .venv/bin/activate
+```
+
+### macOS
+
+```bash id="jlwmpm"
+source .venv/bin/activate
+```
+
 ---
 
 ## 3️⃣ Install Dependencies
@@ -234,6 +254,14 @@ Activate:
 ```bash id="jlwme7"
 pip install -r requirements.txt
 ```
+
+If dependency installation fails, try upgrading the packaging tools first:
+
+```bash id="jlwmtd"
+python -m pip install --upgrade pip setuptools wheel
+```
+
+Then run `pip install -r requirements.txt` again. On Linux or macOS, use `python3 -m pip` if `python` points to a different version.
 
 ---
 
