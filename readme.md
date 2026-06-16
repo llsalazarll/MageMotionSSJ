@@ -240,14 +240,14 @@ pip install -r requirements.txt
 # 📦 Requirements
 
 ```text id="jlwms4"
-opencv-contrib-python
 mediapipe==0.10.9
-numpy
-pandas
-matplotlib
-scikit-learn
 tensorflow==2.15.0
-vgamepad
+opencv-contrib-python==4.11.0.86
+numpy==1.26.4
+pandas==2.2.3
+matplotlib==3.10.3
+scikit-learn==1.6.1
+vgamepad==0.1.0; platform_system != "Darwin"
 ```
 
 ---
