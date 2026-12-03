@@ -4,6 +4,7 @@ import time
 import numpy as np
 from collections import deque
 
+
 from tensorflow.keras.models import load_model
 
 from mediapipe_utils.hand_tracker import HandTracker
@@ -88,11 +89,18 @@ STABILIZER_STRENGTH = 0.55
 # =========================================
 # MODE
 # =========================================
-
 # SEQUENCE BUFFER
 # =========================================
 
 # =========================================
+# PERFORMANCE METRICS
+# =========================================
+
+prev_frame_time = 0.0
+inference_latency_ms = 0.0
+
+sequence_buffer = deque(maxlen=SEQUENCE_LENGTH)
+
 # PERFORMANCE METRICS
 # =========================================
 
@@ -121,12 +129,14 @@ def is_fist(hand):
         mcp_y = hand[mcp][1]
 
         if fingertip_y > mcp_y:
-            curled_fingers += 1
 
-    return curled_fingers >= 3
+while True:
 
-# =========================================
-# MAIN LOOP
+    frame_start = time.perf_counter()
+
+    ret, frame = cap.read()
+
+    if not ret:
 # =========================================
 
 
@@ -248,12 +258,14 @@ while True:
         right_normalized
     ])
 
-    sequence_buffer.append(features)
 
-    # =====================================
-    # AI PREDICTIONS
-    # =====================================
+    if len(sequence_buffer) == SEQUENCE_LENGTH:
 
+        infer_start = time.perf_counter()
+
+        sequence = np.array(
+            sequence_buffer,
+            dtype=np.float32
     ai_steering = steering
     ai_throttle = throttle
     ai_brake = brake
@@ -263,13 +275,15 @@ while True:
 
         infer_start = time.perf_counter()
 
-        sequence = np.array(
-            sequence_buffer,
-            dtype=np.float32
-
-        sequence = np.expand_dims(
+        prediction = model.predict(
             sequence,
-            axis=0
+            verbose=0
+        )[0]
+
+        inference_latency_ms = (time.perf_counter() - infer_start) * 1000
+
+        ai_steering = float(prediction[0])
+
         )
 
         prediction = model.predict(
@@ -373,10 +387,19 @@ while True:
         final_steering *= damping_factor
 
         stabilizer_active = True
-
-    previous_steering = final_steering
-
+    # UI
     # =====================================
+
+    frame_end = time.perf_counter()
+    fps = 1.0 / max(frame_end - prev_frame_time, 1e-6)
+    prev_frame_time = frame_end
+
+    cv2.putText(processed_frame, f"FPS: {fps:.1f}", (20, 470),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
+    cv2.putText(processed_frame, f"Infer: {inference_latency_ms:.1f}ms", (160, 470),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 200, 255), 2)
+
+    mode_text = (
     # SEND CONTROLS
     # =====================================
 
