@@ -137,6 +137,8 @@ while True:
     ret, frame = cap.read()
 
     if not ret:
+        # If frame capture fails, skip this iteration
+        continue
 
     processed_frame, hands_data = tracker.process_frame(frame)
 
