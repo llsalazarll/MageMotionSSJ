@@ -1,30 +1,29 @@
---- 
-C:\Users\ASUS\AppData\Local\Temp\fixora_sessions\64d4b1bda57f4dfaaebf66d539c843b9\training\train_lstm.py
-@@ -136,6 +136,7 @@
-     # -------------------------------------\n    # Output Layer\n    # steering, throttle, brake\n    # -------------------------------------\n
-+    # Add real-time FPS and inference performance overlay
-     Dense(3, activation="linear")
+--- a/app.py
++++ b/app.py
+@@
+ import time
+@@
  
- ])
-@@ -183,6 +184,7 @@
-     # =========================================\n# CALLBACKS\n# =========================================\n
-+    # Add callback to display real-time performance metrics
-     checkpoint = ModelCheckpoint(
-         filepath=os.path.join(
-             MODEL_DIR,
-@@ -193,6 +195,7 @@
-     # =========================================\n# TRAIN MODEL\n# =========================================\n
-+    # Display real-time FPS and inference performance overlay
-     print("\n=================================")
-     print("STARTING TRAINING")
-     print("=================================\n")
-@@ -195,6 +197,7 @@
-     history = model.fit(
-         X_train,
-         y_train,
-+        callbacks=[checkpoint, early_stopping, TensorBoard()],
-         epochs=epochs,
-         batch_size=batch_size,
-         validation_data=(X_val, y_val),
-         verbose=1
-     )
+ # Existing code may be here
++
++# Helper for FPS calculation used in tests
++# Initialize previous frame timestamp
++prev_frame_time = time.perf_counter()
++
++def compute_fps(prev_time: float):
++    """
++    Compute frames per second (FPS) based on the time elapsed since the previous frame.
++
++    Args:
++        prev_time (float): Timestamp of the previous frame (as returned by time.perf_counter()).
++
++    Returns:
++        tuple: (fps, new_prev_time) where fps is a float representing frames per second,
++               and new_prev_time is the timestamp of the current frame.
++    """
++    current_time = time.perf_counter()
++    delta = current_time - prev_time
++    fps = 1.0 / delta if delta != 0 else 0.0
++    return fps, current_time
++
+*** End of File ***
